@@ -31,11 +31,14 @@ return {
         require("mason").setup()
         require("mason-lspconfig").setup({
             ensure_installed = {
-                "lua_ls",
-                "rust_analyzer",
+                -- "lua_ls",
+                -- "rust_analyzer",
                 "gopls",
                 "vtsls",
                 "tailwindcss",
+                -- "clangd",
+                "bashls",
+                "pyright",
             },
             handlers = {
                 function(server_name) -- default handler (optional)
@@ -64,6 +67,7 @@ return {
                     local lspconfig = require("lspconfig")
                     lspconfig.lua_ls.setup {
                         capabilities = capabilities,
+                        cmd = { "lua-language-server" },
                         settings = {
                             Lua = {
                                 format = {
@@ -84,6 +88,28 @@ return {
                     lspconfig.tailwindcss.setup({
                         capabilities = capabilities,
                         filetypes = { "html", "css", "scss", "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte", "heex" },
+                    })
+                end,
+                ["rust_analyzer"] = function()
+                    require('lspconfig').rust_analyzer.setup({
+                        cmd = { "rust_analyzer" },
+                        settings = {
+                            ["rust_analyzer"] = {
+                                checkOnSave = {
+                                    command = "clippy",
+                                },
+                            },
+                        },
+                    })
+                end,
+                ["clangd"] = function()
+                    require('lspconfig').clangd.setup({
+                        -- Explicitly use the Termux system binary
+                        cmd = { "clangd", "--background-index" },
+                        -- Optional: useful for C++ projects
+                        init_options = {
+                            fallbackFlags = { "-std=c++17" },
+                        },
                     })
                 end,
             }
